@@ -221,7 +221,7 @@ We can search for certificate templates with these conditions using the `enum-te
 Certify completed in 00:00:00.6948033
 ```
 
-Since the certificate can be used for any purpose, it is possible to use it as a `Certificate Request Agent` (`Enrollment Agent`) and mimic the abuse scenario for [ESC3](.).
+Since the certificate can be used for any purpose, it is possible to use it as a `Certificate Request Agent` (`Enrollment Agent`) and mimic the abuse scenario for [ESC3](#esc3---misconfigured-certificate-request-agent-templates).
 
 The main difference between ESC2 and ESC3 is that the EKUs for the `Enrollment Agent` certificates are different (`Any Purpose` / `Subordinate CA` vs `Certificate Request Agent`). While both allow enrollment on-behalf-of other users for any schema version 1 template, they require their own EKU to be present in the `Required Application Policies` for a schema version 2 (or above) template.
 
@@ -491,7 +491,7 @@ CORP\Administrator
 
 # ESC4 - Vulnerable Certificate Template Access Control
 ESC4 is a misconfiguration in Active Directory Certificate Services (AD CS), which stems from overly permissive access controls on certificate template domain objects. Specifically, if a principal has the privileges to control the attributes of a certificate template object, they can modify the template to match the abuse criteria for any of the following escalation techniques:
--  [ESC1](#esc1---misconfigured-client-authentication-templates), [ESC2](.), [ESC3](.), [ESC9](.), [ESC13](.), and [ESC15](.).
+- [ESC1](#esc1---misconfigured-client-authentication-templates), [ESC2](#esc2---misconfigured-any-purpose-templates), [ESC3](#esc3---misconfigured-certificate-request-agent-templates), [ESC9](#esc9---security-extension-disabled-on-certificate-template), [ESC13](#esc13---authentication-mechanism-assurance-ama), and [ESC15](#esc15---ekuwu-application-policy-injection).
 
 According to [Certified Pre-Owned](https://specterops.io/wp-content/uploads/sites/3/2022/06/Certified_Pre-Owned.pdf), any of the following rights, when misconfigured, comprise an ESC4 vulnerability:
 | Right | Description |
@@ -555,10 +555,10 @@ Certify completed in 00:00:00.6049527
 
 As seen in the `Object Control Permissions` section, arbitrary principals can have delegated rights on certificate template objects. The abuse scenario for this vulnerability can vary depending on the delegated permission, but the overall idea is to modify a template so it can facilitate another escalation technique and then carrying out the abuse scenario for the respective technique.
 
-## Owner / Full Control / Write Property
-If a principal has `Owner`, `Full Control` or `Write Property` rights, they have the ability to edit any property on the certificate template domain object, making it fairly straight foward to obtain the desirable abuse scenario conditions.
+## Full Control / Write Property
+If a principal has `Full Control` or `Write Property` rights, they have the ability to edit any property on the certificate template domain object, making it fairly straight foward to obtain the desirable abuse scenario conditions.
 
-We need to perform the following steps to modify the certificate template to allow the  [ESC1](#esc1---misconfigured-client-authentication-templates) abuse scenario.
+We need to perform the following steps to modify the certificate template to allow the [ESC1](#esc1---misconfigured-client-authentication-templates) abuse scenario.
 - Ensure that our principal has enrollment rights. This can be granted/revoked using the following Certify command:
   - `Certify.exe manage-template --template <template> --enroll <sid>`
 - Ensure that manager approval is disabled. This can be toggled on/off using the following Certify command:
@@ -623,7 +623,37 @@ For more information about the `manage-template` command and its parameters, ple
 Certify completed in 00:00:00.6256944
 ```
 
-Once the template fits the abuse criteria for  [ESC1](#esc1---misconfigured-client-authentication-templates), it is possible to carry out the respective abuse scenario.
+Once the template fits the abuse criteria for [ESC1](#esc1---misconfigured-client-authentication-templates), it is possible to carry out the respective abuse scenario.
+
+## Owner / Write Dacl
+If a principal has `Owner` or `Write Dacl` rights, they can modify the access controls of the certificate template domain object.
+
+This can be leveraged to grant a principal the `Write Property` right using the following Certify command:
+- `Certify.exe manage-template --template <template> --write-property <sid>`
+
+```diff
+> Certify.exe manage-template --template CustomInsecure --write-property S-1-5-11
+
+   _____          _   _  __
+  / ____|        | | (_)/ _|
+ | |     ___ _ __| |_ _| |_ _   _
+ | |    / _ \ '__| __| |  _| | | |
+ | |___|  __/ |  | |_| | | | |_| |
+  \_____\___|_|   \__|_|_|  \__, |
+                             __/ |
+                            |___./
+  v2.0.0
+
+[*] Action: Manage a certificate template
+[*] Using the search base 'CN=Configuration,DC=corp,DC=local'
+
+[*] Attempting to toggle security permissions on the CA.
+[*] Successfully modified the certificate template.
+
+Certify completed in 00:00:00.1995684
+```
+
+Now that we have obtained `Write Property` rights, we can circle back to [Full Control / Write Property](.).
 
 ## Write Owner
 If a principal has `Write Owner` rights, they can modify the owner of the certificate template domain object.
@@ -653,64 +683,7 @@ This can be leveraged to grant a principal the `Owner` right using the following
 Certify completed in 00:00:00.1802428
 ```
 
-Now that we have obtained `Owner` rights, we can circle back to [Owner / Full Control / Write Property](.).
-
-## Write Dacl
-If a principal has `Write Dacl` rights, they can modify the access controls of the certificate template domain object.
-
-This can be leveraged to grant a principal the `Write Owner` right using the following Certify command:
-- `Certify.exe manage-template --template <template> --write-owner <sid>`
-
-```diff
-> Certify.exe manage-template --template CustomInsecure --write-owner S-1-5-11
-
-   _____          _   _  __
-  / ____|        | | (_)/ _|
- | |     ___ _ __| |_ _| |_ _   _
- | |    / _ \ '__| __| |  _| | | |
- | |___|  __/ |  | |_| | | | |_| |
-  \_____\___|_|   \__|_|_|  \__, |
-                             __/ |
-                            |___./
-  v2.0.0
-
-[*] Action: Manage a certificate template
-[*] Using the search base 'CN=Configuration,DC=corp,DC=local'
-
-[*] Attempting to toggle security permissions on the CA.
-[*] Successfully modified the certificate template.
-
-Certify completed in 00:00:00.1995684
-```
-
-Now that we have obtained `Write Owner` rights, we can circle back to [Write Owner](.).
-
-Alternatively, a principal can be granted the `Write Property` right using the following Certify command:
-- `Certify.exe manage-template --template <template> --write-property <sid>`
-
-```diff
-> Certify.exe manage-template --template CustomInsecure --write-property S-1-5-11
-
-   _____          _   _  __
-  / ____|        | | (_)/ _|
- | |     ___ _ __| |_ _| |_ _   _
- | |    / _ \ '__| __| |  _| | | |
- | |___|  __/ |  | |_| | | | |_| |
-  \_____\___|_|   \__|_|_|  \__, |
-                             __/ |
-                            |___./
-  v2.0.0
-
-[*] Action: Manage a certificate template
-[*] Using the search base 'CN=Configuration,DC=corp,DC=local'
-
-[*] Attempting to toggle security permissions on the CA.
-[*] Successfully modified the certificate template.
-
-Certify completed in 00:00:00.1995684
-```
-
-Now that we have obtained `Write Property` rights, we can circle back to [Owner / Full Control / Write Property](.).
+Now that we have obtained `Owner` rights, we can circle back to [Owner / Write Dacl](.).
 
 # ESC5 - Vulnerable PKI Object Access Control
 ESC5 is a misconfiguration in Active Directory Certificate Services (AD CS), which stems from overly permissive access controls on PKI-related domain objects. Specifically, if a principal has the privileges to control a PKI-related domain object, they can potentially compromise the object and elevate their privileges in the domain. The severity of this vulnerability depends largely on the vulnerable object type.
@@ -753,11 +726,11 @@ Certify completed in 00:00:00.6567520
 The above output shows that the `Domain Users` group has full control over all descendants of the `Certificate Templates` container.
 
 # ESC6 - Request Attribute SAN (EDITF_ATTRIBUTESUBJECTALTNAME2)
-ESC6 is a misconfiguration in Active Directory Certificate Services (AD CS), which stems from overly permissive certificate authority settings. Specifically, if the `EDITF_ATTRIBUTESUBJECTALTNAME2` setting has been enabled on a CA, any certificate request will allow the requester to submit an arbitrary Subject Alternative Name (SAN) request attribute. Essentially, this enables the `Enrollee Supplies Subject` setting from  [ESC1](#esc1---misconfigured-client-authentication-templates) on every certificate template published by the CA.
+ESC6 is a misconfiguration in Active Directory Certificate Services (AD CS), which stems from overly permissive certificate authority settings. Specifically, if the `EDITF_ATTRIBUTESUBJECTALTNAME2` setting has been enabled on a CA, any certificate request will allow the requester to submit an arbitrary Subject Alternative Name (SAN) request attribute. Essentially, this enables the `Enrollee Supplies Subject` setting from [ESC1](#esc1---misconfigured-client-authentication-templates) on every certificate template published by the CA.
 
 However, with the introduction of *Strong Certificate Mapping*, ESC6 is no longer enough to perform privilege escalation in a patched environment. This is because the CA embeds a SID security extension matching the SID of the requesting user, and because the SAN specified with this vulnerability involves a special *request attribute* rather than allowing the requesting user to specify the subject details directly. Since the requesting user has no control over the rest of the subject details, it is unable to supply an arbitrary SID security extension.
 
-Despite this, it is still possible to abuse ESC6 if the SID security extension is omitted due to [ESC9](.) or [ESC16](.). This is because the Subject Alternative Name (SAN) extension supports a URL-based format (`tag:microsoft.com,2022-09-14:sid:<sid>`), which contains a SID of its own, and therefore allows strong certificate mapping in the abscence of a SID security extension.
+Despite this, it is still possible to abuse ESC6 if the SID security extension is omitted due to [ESC9](#esc9---security-extension-disabled-on-certificate-template) or [ESC16](#esc16---security-extension-disabled-on-certificate-authority). This is because the Subject Alternative Name (SAN) extension supports a URL-based format (`tag:microsoft.com,2022-09-14:sid:<sid>`), which contains a SID of its own, and therefore allows strong certificate mapping in the abscence of a SID security extension.
 
 We can search for certificate authorities with these vulnerabilities using the `enum-cas --filter-vulnerable` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
 
@@ -818,7 +791,7 @@ We can search for certificate authorities with these vulnerabilities using the `
 Certify completed in 00:00:00.4966358
 ```
 
-If we can also identify a certificate template that is vulnerable to [ESC9](.) or identify [ESC16](.) on the same certificate authority, we can request any certificate from the CA and include a Subject Alternative Name (SAN) for a target user that we want to impersonate (e.g. `Administrator`).
+If we can also identify a certificate template that is vulnerable to [ESC9](#esc9---security-extension-disabled-on-certificate-template) or identify [ESC16](#esc16---security-extension-disabled-on-certificate-authority) on the same certificate authority, we can request any certificate from the CA and include a Subject Alternative Name (SAN) for a target user that we want to impersonate (e.g. `Administrator`).
 
 This can be done using the `request` command from Certify. The SAN can be in either of the formats `UserPrincipalName` (`--upn`), `DnsName` (`--dns`), or `Rfc822Name` (`--email`). The security identifier (SID) of the target user must also be supplied with the `--sid-url` parameter, which is automatically turned into a URL-based SAN string as previously described.
 
@@ -972,13 +945,13 @@ Certify completed in 00:00:00.6622110
 As seen in the `CA Permissions` section, arbitrary principals can have delegated security roles on certificate authorities. The abuse scenario for this vulnerability can vary depending on the delegated security role, but we have detailed some attack scenarios for each role in the following sections.
 
 ## ManageCA
-The [Certified Pre-Owned](https://specterops.io/wp-content/uploads/sites/3/2022/06/Certified_Pre-Owned.pdf) white-paper describes enabling [ESC6](.) as one of the possible `ManageCA` attack vectors, but there are many other ways to abuse the security role.
-- Enable [ESC6](.) and perform the relevant attack.
+The [Certified Pre-Owned](https://specterops.io/wp-content/uploads/sites/3/2022/06/Certified_Pre-Owned.pdf) white-paper describes enabling [ESC6](#esc6---request-attribute-san-editf_attributesubjectaltname2) as one of the possible `ManageCA` attack vectors, but there are many other ways to abuse the security role.
+- Enable [ESC6](#esc6---request-attribute-san-editf_attributesubjectaltname2) and perform the relevant attack.
   - This can be toggled on/off with: `Certify.exe manage-ca --ca <ca> --esc6`
-- Enable [ESC11](.) and carry out the relevant attack.
+- Enable [ESC11](#esc11---ntlm-relay-to-ad-cs-rpc-interfaces) and carry out the relevant attack.
   - This can be toggled on/off with: `Certify.exe manage-ca --ca <ca> --esc11-req` (for the `ICertRequest` interface)
   - This can be toggled on/off with: `Certify.exe manage-ca --ca <ca> --esc11-adm` (for the `ICertAdmin` interface)
-- Enable [ESC16](.) and carry out the relevant attack.
+- Enable [ESC16](#esc16---security-extension-disabled-on-certificate-authority) and carry out the relevant attack.
   - This can be toggled on/off with: `Certify.exe manage-ca --ca <ca> --esc16`
 - Enable a disabled certificate template that is vulnerable to another escalation technique.
   - These can be enabled/disabled with: `Certify.exe manage-ca --ca <ca> --template <template>`
@@ -990,9 +963,9 @@ The [Certified Pre-Owned](https://specterops.io/wp-content/uploads/sites/3/2022/
 - Obtain RCE on the CA server by deploying a webshell via CRL Distribution Points (CDPs).
   - For more information, please refer to [this blogpost](https://www.tarlogic.com/blog/ad-cs-manageca-rce/).
 
-Enabling [ESC6](.), [ESC11](.) or [ESC16](.) may require a restart, so the easiest way to abuse the `ManageCA` role is definitely to issue a failed certificate request. To do this, we need to identify a certificate template for which we do not have enrollment privileges but that has all the attributes required to be vulnerable to another escalation technique. 
+Enabling [ESC6](#esc6---request-attribute-san-editf_attributesubjectaltname2), [ESC11](#esc11---ntlm-relay-to-ad-cs-rpc-interfaces) or [ESC16](#esc16---security-extension-disabled-on-certificate-authority) may require a restart, so the easiest way to abuse the `ManageCA` role is definitely to issue a failed certificate request. To do this, we need to identify a certificate template for which we do not have enrollment privileges but that has all the attributes required to be vulnerable to another escalation technique. 
 
-We can search for certificate templates that have all the attributes required for the  [ESC1](#esc1---misconfigured-client-authentication-templates) abuse scenario (save for enrollment rights) using the `enum-templates --filter-client-auth --filter-supply-subject` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
+We can search for certificate templates that have all the attributes required for the [ESC1](#esc1---misconfigured-client-authentication-templates) abuse scenario (save for enrollment rights) using the `enum-templates --filter-client-auth --filter-supply-subject` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
 
 ```diff
 > Certify.exe enum-templates --filter-client-auth --filter-supply-subject --hide-admins
@@ -1193,14 +1166,14 @@ The [Certified Pre-Owned](https://specterops.io/wp-content/uploads/sites/3/2022/
   - Otherwise, an enrollment agent would need to sign the certificate request on behalf of the requester.
 
 Additionally, in order to perform privilege escalation, the certificate template must match the criteria of another vulnerability 
-- The certificate template defines a client authentication EKU and allows the requester to specify subject details ( [ESC1](#esc1---misconfigured-client-authentication-templates)).
+- The certificate template defines a client authentication EKU and allows the requester to specify subject details ([ESC1](#esc1---misconfigured-client-authentication-templates)).
   - `Client Authentication` (`1.3.6.1.5.5.7.3.2`)
   - `PKINIT Client Authentication` (`1.3.6.1.5.2.3.4`)
   - `Smart Card Logon` (`1.3.6.1.4.1.311.20.2.2`)
   - `Any Purpose` (`2.5.29.37.0`)
   - `Subordinate CA` (No EKUs)
-- The certificate template defines the `Any Purpose` (`2.5.29.37.0`) EKU or `Subordinate CA` (No EKUs) ([ESC2](.)).
-- The certificate template defines the `Certificate Request Agent` (`1.3.6.1.4.1.311.20.2.1`) EKU ([ESC3](.)).
+- The certificate template defines the `Any Purpose` (`2.5.29.37.0`) EKU or `Subordinate CA` (No EKUs) ([ESC2](#esc2---misconfigured-any-purpose-templates)).
+- The certificate template defines the `Certificate Request Agent` (`1.3.6.1.4.1.311.20.2.1`) EKU ([ESC3](#esc3---misconfigured-certificate-request-agent-templates)).
 
 We can search for certificate templates that require manager approval using the `enum-templates --filter-manager-approval` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
 
@@ -1247,9 +1220,9 @@ We can search for certificate templates that require manager approval using the 
 Certify completed in 00:00:01.0499119
 ```
 
-If the above certificate had the `ENROLLEE_SUPPLIES_SUBJECT` flag in the `Certificate Name Flag` attribute, it would be possible to perform an  [ESC1](#esc1---misconfigured-client-authentication-templates) attack, but with the slight variation of requiring manual manager approval using the `ManageCertificates` role. This would allow us to bypass the "manager approval has to be disabled" constraint for the  [ESC1](#esc1---misconfigured-client-authentication-templates) vulnerability.
+If the above certificate had the `ENROLLEE_SUPPLIES_SUBJECT` flag in the `Certificate Name Flag` attribute, it would be possible to perform an [ESC1](#esc1---misconfigured-client-authentication-templates) attack, but with the slight variation of requiring manual manager approval using the `ManageCertificates` role. This would allow us to bypass the "manager approval has to be disabled" constraint for the [ESC1](#esc1---misconfigured-client-authentication-templates) vulnerability.
 
-However, since this is not the case, another solution must be found. [Valdemar Carøe](https://www.linkedin.com/in/valdemar-car%C3%B8e/) and [Jonas Bülow Knudsen](https://medium.com/@jonasblowknudsen) have recently discovered a new technique inspired by the [ESC13](.) misconfiguration, which requires the existence of a group-linked enterprise OID (issuance policy). The issuance policy does not have to be applied to any certificate template, it just has to exist.
+However, since this is not the case, another solution must be found. [Valdemar Carøe](https://www.linkedin.com/in/valdemar-car%C3%B8e/) and [Jonas Bülow Knudsen](https://medium.com/@jonasblowknudsen) have recently discovered a new technique inspired by the [ESC13](#esc13---authentication-mechanism-assurance-ama) misconfiguration, which requires the existence of a group-linked enterprise OID (issuance policy). The issuance policy does not have to be applied to any certificate template, it just has to exist.
 
 We can search for group-linked enterprise OIDs using the `enum-pkiobjects --show-linked-oids` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
 
@@ -1549,7 +1522,7 @@ Once a vulnerable web enrollment service has been identified, the most common ab
 # ESC9 - Security Extension Disabled on Certificate Template
 ESC9 is a misconfiguration in Active Directory Certificate Services (AD CS), which stems from insecure management of security features. Specificially, if the `Enrollment Flag` attribute for a certificate template includes the `NO_SECURITY_EXTENSION` flag, the certificate authority will not include a SID security extension in certificates issued from this template.
 
-The misconfiguration was initially disclosed by [Oliver Lyak](.) in [this blogpost](https://research.ifcr.dk/certipy-4-0-esc9-esc10-bloodhound-gui-new-authentication-and-request-methods-and-more-7237d88061f7), according to which the following criteria comprise an ESC9 vulnerability:
+The misconfiguration was initially disclosed by [Oliver Lyak](https://x.com/ly4k_) in [this blogpost](https://research.ifcr.dk/certipy-4-0-esc9-esc10-bloodhound-gui-new-authentication-and-request-methods-and-more-7237d88061f7), according to which the following criteria comprise an ESC9 vulnerability:
 - The enterprise CA grants enrollment rights to the attacker-controlled user.
   - Otherwise, the user would be unable to request any certificates from the CA.
 - The certificate template grants enrollment rights to the attacker-controlled user.
@@ -1568,7 +1541,7 @@ The misconfiguration was initially disclosed by [Oliver Lyak](.) in [this blogpo
   - Otherwise, the user can only request certificates that are strongly mapped to itself, and cannot impersonate others.
 
 There are currently two documented methods for exploiting this misconfiguration.
-- If [ESC6](.) is enabled, we can supply an arbitrary Subject Alternative Name (SAN) for the vulnerable certificate. Since this uses the URL-based SAN format which contains the SID of the target user, this attack method will work even if *Strong Certificate Mapping* is **enabled**. For more information about this scenario, please refer to the attack described in [ESC6](.).
+- If [ESC6](#esc6---request-attribute-san-editf_attributesubjectaltname2) is enabled, we can supply an arbitrary Subject Alternative Name (SAN) for the vulnerable certificate. Since this uses the URL-based SAN format which contains the SID of the target user, this attack method will work even if *Strong Certificate Mapping* is **enabled**. For more information about this scenario, please refer to the attack described in [ESC6](#esc6---request-attribute-san-editf_attributesubjectaltname2).
 - If *Strong Certificate Mapping* is **disabled** or in **compatibility mode** and we have `GenericWrite` rights on a principal that we can access and which has enrollment rights on the certificate template, we can abuse certificate mapping weaknesses to impersonate a target principal. For this attack to be possible, the certificate template must define a UPN-mappable or DNS-mappable flag in its `Certificate Name Flag` attribute.
   - `SUBJECT_ALT_REQUIRE_UPN`
   - `SUBJECT_ALT_REQUIRE_SPN` - This flag relies on the `userPrincipalName` attribute, despite the name hinting at SPN.
@@ -1748,7 +1721,7 @@ CORP\Administrator
 # ESC10 - Schannel Weak Certificate Mapping
 ESC10 is a misconfiguration in Windows Secure Channel (Schannel), which stems from insecure management of new security features. Specificially, if the certificate mapping configuration of Schannel is reduced below the standard of *Strong Certificate Mapping*, an attacker can potentially abuse the weak certificate mapping to impersonate arbitrary users in the environment.
 
-The misconfiguration was initially disclosed by [Oliver Lyak](.) in [this blogpost](https://research.ifcr.dk/certipy-4-0-esc9-esc10-bloodhound-gui-new-authentication-and-request-methods-and-more-7237d88061f7), according to which the following criteria comprise an ESC10 vulnerability:
+The misconfiguration was initially disclosed by [Oliver Lyak](https://x.com/ly4k_) in [this blogpost](https://research.ifcr.dk/certipy-4-0-esc9-esc10-bloodhound-gui-new-authentication-and-request-methods-and-more-7237d88061f7), according to which the following criteria comprise an ESC10 vulnerability:
 - The Schannel certificate mapping has been downgraded to allow `userPrincipalName` (UPN) mapping.
 - We have `GenericWrite` rights on a user or computer object in the environment.
 
@@ -2185,8 +2158,8 @@ ESC15 is a vulnerability disclosed by [Justin Bollinger](https://www.linkedin.co
 According to the MSRC security guidance for [CVE-2024-49019 (EKUwu)](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2024-49019), the vulnerability has been **patched** in November 2024. 
 
 In unpatched environments, if a certificate template has schema version 1 and allows the requester to supply arbitrary subject details, it is possible to include a custom application policy extension with the certificate request and have it embedded into the issued certificate. This allows an attacker to inject arbitrary application policies into certificate requests for templates whose Extended Key Usages (EKUs) does not contain a desired value, potentially allowing for the following attacks:
-- Inject the `Client Authentication` (`1.3.6.1.5.5.7.3.2`) application policy and carry out an  [ESC1](#esc1---misconfigured-client-authentication-templates) attack.
-- Inject the `Certificate Request Agent` (`1.3.6.1.4.1.311.20.2.1`) application policy and carry out an [ESC3](.) attack.
+- Inject the `Client Authentication` (`1.3.6.1.5.5.7.3.2`) application policy and carry out an [ESC1](#esc1---misconfigured-client-authentication-templates) attack.
+- Inject the `Certificate Request Agent` (`1.3.6.1.4.1.311.20.2.1`) application policy and carry out an [ESC3](#esc3---misconfigured-certificate-request-agent-templates) attack.
 
 We can search for certificate templates with these conditions using the `enum-templates --filter-vulnerable` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
 
@@ -2291,7 +2264,7 @@ Querying LDAP As : u:CORP\Administrator
 # ESC16 - Security Extension Disabled on Certificate Authority
 ESC16 is a misconfiguration in Active Directory Certificate Services (AD CS), which stems from insecure management of security features. Specifically, if the `szOID_NTDS_CA_SECURITY_EXT` (`1.3.6.1.4.1.311.25.2`) extension (the SID security extension) is on the list of disabled extensions for a certificate authority, the certificate authority will not include a SID security extension in any issued certificates.
 
-The configuration was first described in 2022 by [Will Schroeder](.) in [this blogpost](https://posts.specterops.io/certificates-and-pwnage-and-patches-oh-my-8ae0f4304c1d) as a temporary workaround for the interaction between [ESC7](.) and [ESC6](.), but was later tagged `ESC16` by [Oliver Lyak](https://github.com/ly4k). This vulnerability is identical to that of [ESC9](.) but covers all certificates issued by the certificate authority rather than just certificates issued from a specific template.
+The configuration was first described in 2022 by [Will Schroeder](https://x.com/harmj0y) in [this blogpost](https://posts.specterops.io/certificates-and-pwnage-and-patches-oh-my-8ae0f4304c1d) as a temporary workaround for the interaction between [ESC7](#esc7---vulnerable-certificate-authority-access-control) and [ESC6](#esc6---request-attribute-san-editf_attributesubjectaltname2), but was later tagged `ESC16` by [Oliver Lyak](https://github.com/ly4k). This vulnerability is identical to that of [ESC9](#esc9---security-extension-disabled-on-certificate-template) but covers all certificates issued by the certificate authority rather than just certificates issued from a specific template.
 
 We can search for certificate authorities with these vulnerabilities using the `enum-cas --filter-vulnerable` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
 
@@ -2351,4 +2324,4 @@ We can search for certificate authorities with these vulnerabilities using the `
 Certify completed in 00:00:00.5293547
 ```
 
-For further information about the abuse scenario for this vulnerability, please refer to [ESC9](.).
+For further information about the abuse scenario for this vulnerability, please refer to [ESC9](#esc9---security-extension-disabled-on-certificate-template).
