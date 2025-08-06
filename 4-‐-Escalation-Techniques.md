@@ -653,7 +653,7 @@ This can be leveraged to grant a principal the `Write Property` right using the 
 Certify completed in 00:00:00.1995684
 ```
 
-Now that we have obtained `Write Property` rights, we can circle back to [Full Control / Write Property](.).
+Now that we have obtained `Write Property` rights, we can circle back to [Full Control / Write Property](#full-control--write-property).
 
 ## Write Owner
 If a principal has `Write Owner` rights, they can modify the owner of the certificate template domain object.
@@ -683,7 +683,7 @@ This can be leveraged to grant a principal the `Owner` right using the following
 Certify completed in 00:00:00.1802428
 ```
 
-Now that we have obtained `Owner` rights, we can circle back to [Owner / Write Dacl](.).
+Now that we have obtained `Owner` rights, we can circle back to [Owner / Write Dacl](owner--write-dacl).
 
 # ESC5 - Vulnerable PKI Object Access Control
 ESC5 is a misconfiguration in Active Directory Certificate Services (AD CS), which stems from overly permissive access controls on PKI-related domain objects. Specifically, if a principal has the privileges to control a PKI-related domain object, they can potentially compromise the object and elevate their privileges in the domain. The severity of this vulnerability depends largely on the vulnerable object type.
