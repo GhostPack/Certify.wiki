@@ -21,7 +21,7 @@ According to [Certified Pre-Owned](https://specterops.io/wp-content/uploads/site
   - `Any Purpose` (`2.5.29.37.0`)
   - `Subordinate CA` (No EKUs)
 
-We can search for certificate templates with these conditions using the `enum-templates --filter-client-auth` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](.) page.
+We can search for certificate templates with these conditions using the `enum-templates --filter-client-auth` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
 
 ```diff
 > Certify.exe enum-templates --filter-enabled --filter-client-auth --hide-admins
