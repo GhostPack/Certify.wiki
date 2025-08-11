@@ -86,6 +86,7 @@ Command usage: `Certify.exe request-agent --ca <ca> --template <template> --targ
 | `--agent-pfx <pfx>` | **Required**. The request agent certificate to use for signing the certificate request.<br>Format: `BASE64-CERTIFICATE`. |
 | `--agent-pass <password>` | Password for the request agent certificate<br>Default: *Empty*. |
 | `--application-policy` | Application Policy OID for the certificate request ([CVE-2024-49019](https://trustedsec.com/blog/ekuwu-not-just-another-ad-cs-esc)).<br>Example: `1.3.6.1.5.5.7.3.2` (Client Authentication). |
+| `--key-size` | Set the key size for the private key. Must be either `512`, `1024`, `2048` or `4096`.<br>Default: `2048`. |
 | `--machine` | Request the certificate as `SYSTEM` (the current machine).<br>Default: *Current User*. |
 | `--output-pem` | Output the certificate in the original PEM format.<br>Default: *PFX*. |
 | `--install` | Install the certificate in the local certificate store. |
