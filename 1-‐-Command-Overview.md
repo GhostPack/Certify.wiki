@@ -150,8 +150,7 @@ Command usage: `Certify.exe manage-ca --ca <ca> [options]`
 | `--officer <sid>` | Grant/revoke the `ManageCertificates` role for a principal.<br>Required Role: `ManageCA`.<br>Format: `SID` (Example: `S-1-5-11`). |
 | `--admin <sid>` | Grant/revoke the `ManageCA` role for a principal.<br>Required Role: `ManageCA`.<br>Format: `SID` (Example: `S-1-5-11`). |
 | `--esc6` | Enable/disable ESC6 on the CA.<br>Required Role: `ManageCA`. |
-| `--esc11-req` | Enable/disable ESC11 (for the `ICertRequest` interface) on the CA.<br>Required Role: `ManageCA`. |
-| `--esc11-adm` | Enable/disable ESC11 (for the `ICertAdmin` interface) on the CA.<br>Required Role: `ManageCA`.|
+| `--esc11` | Enable/disable ESC11 on the CA.<br>Required Role: `ManageCA`. |
 | `--esc16` | Enable/disable ESC16 on the CA.<br>Required Role: `ManageCA`.|
 
 # Manage Templates
