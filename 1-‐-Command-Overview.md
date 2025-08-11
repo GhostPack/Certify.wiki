@@ -70,7 +70,7 @@ Command usage: `Certify.exe request --ca <ca> --template <template> [options]`
 | `--sid-url <sid>` | SID for the certificate request through URL-based Subject Alternative Name (SAN).<br>Format: `SID` (Example: `S-1-5-11`). |
 | `--sid <sid>` | SID Extension for the certificate request.<br>Format: `SID` (Example: `S-1-5-11`). |
 | `--application-policy` | Application Policy OID for the certificate request ([CVE-2024-49019](https://trustedsec.com/blog/ekuwu-not-just-another-ad-cs-esc)).<br>Format: `OID` (Example: `1.3.6.1.5.5.7.3.2` (Client Authentication)). |
-| `--key-size` | Set the key size for the generated private key. Must be either `512`, `1024`, `2048`, or `4096`.<br>Default: `2048`. |
+| `--key-size` | Set the key size for the private key. Must be either `512`, `1024`, `2048` or `4096`.<br>Default: `2048`. |
 | `--machine` | Request the certificate as `SYSTEM` (the current machine).<br>Default: *Current User*. |
 | `--output-pem` | Output the certificate in the original PEM format.<br>Default: *PFX*. |
 | `--install` | Install the certificate in the local certificate store. |
