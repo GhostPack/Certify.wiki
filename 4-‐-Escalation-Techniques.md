@@ -949,8 +949,7 @@ The [Certified Pre-Owned](https://specterops.io/wp-content/uploads/sites/3/2022/
 - Enable [ESC6](#esc6---request-attribute-san-editf_attributesubjectaltname2) and perform the relevant attack.
   - This can be toggled on/off with: `Certify.exe manage-ca --ca <ca> --esc6`
 - Enable [ESC11](#esc11---ntlm-relay-to-ad-cs-rpc-interfaces) and carry out the relevant attack.
-  - This can be toggled on/off with: `Certify.exe manage-ca --ca <ca> --esc11-req` (for the `ICertRequest` interface)
-  - This can be toggled on/off with: `Certify.exe manage-ca --ca <ca> --esc11-adm` (for the `ICertAdmin` interface)
+  - This can be toggled on/off with: `Certify.exe manage-ca --ca <ca> --esc11`
 - Enable [ESC16](#esc16---security-extension-disabled-on-certificate-authority) and carry out the relevant attack.
   - This can be toggled on/off with: `Certify.exe manage-ca --ca <ca> --esc16`
 - Enable a disabled certificate template that is vulnerable to another escalation technique.
