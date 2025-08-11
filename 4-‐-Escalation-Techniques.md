@@ -773,7 +773,6 @@ We can search for certificate authorities with these vulnerabilities using the `
     Cert Chain                    : CN=CORP-CA01-CA,DC=corp,DC=local
 +   User Specifies SAN            : Enabled
     RPC Request Encryption        : Enabled
-    RPC Admin Encryption          : Enabled
     Disabled Extensions           : <unknown> (1.3.6.1.4.1.311.25.2)
     Vulnerabilities
 +     ESC6                        : The CA allows enrollees to specify SANs.
@@ -925,7 +924,6 @@ We can search for certificate authorities with excessive role delegations using 
     Cert Chain                    : CN=CORP-CA01-CA,DC=corp,DC=local
     User Specifies SAN            : Disabled
     RPC Request Encryption        : Enabled
-    RPC Admin Encryption          : Enabled
     Vulnerabilities
 +     ESC7                        : The CA has insecure delegated security roles or permissions.
     CA Permissions
@@ -1496,7 +1494,6 @@ While Certify does not facilitate abuse-functions for this vulnerability type, w
     Cert Chain                    : CN=CORP-CA01-CA,DC=corp,DC=local
     User Specifies SAN            : Disabled
     RPC Request Encryption        : Enabled
-    RPC Admin Encryption          : Enabled
     Vulnerabilities
 +     ESC8                        : The CA supports HTTPS web enrollment without channel binding.
     CA Permissions
@@ -1881,11 +1878,11 @@ Querying LDAP As : u:CORP\Administrator
 ```
 
 # ESC11 - NTLM Relay to AD CS RPC Interfaces
-ESC11 is a misconfiguration in Active Directory Certificate Services (AD CS), which stems from insufficiently protected certificate authority RPC interfaces. Specifically, if the `ICertRequest` or the `ICertAdmin` certificate authority RPC services does not enforce encryption, NTLM authentication attempts in the domain network can be relayed to the RPC interfaces to perform certificate-related actions for other domain principals.
+ESC11 is a misconfiguration in Active Directory Certificate Services (AD CS), which stems from an insufficiently protected certificate authority RPC interface. Specifically, if the `ICertPassage` (MS-ICPR) RPC interface does not enforce encryption, NTLM authentication attempts in the domain network can be relayed to the RPC interface to request certificates for other domain principals.
 
-The misconfiguration was disclosed by [Sylvain Heiniger](https://x.com/sploutchy) in [this blogpost](https://blog.compass-security.com/2022/11/relaying-to-ad-certificate-services-over-rpc/), according to which the ESC11 vulnerability is present if the `IF_ENFORCEENCRYPTICERTREQUEST` interface flag is not set on the certificate authority. The `IF_ENFORCEENCRYPTICERTREQUEST` flag is, however, only responsible for enforcing encryption on the `ICertRequest` and the `ICertPassage` interfaces, and there is another flag, `IF_ENFORCEENCRYPTICERTADMIN`, that enforces encryption on the `ICertAdmin` interface. Since these are individual flags, it makes sense to monitor them both, as relaying NTLM authentications to either interface may result in an elevation of privileges.
+The misconfiguration was disclosed by [Sylvain Heiniger](https://x.com/sploutchy) in [this blogpost](https://blog.compass-security.com/2022/11/relaying-to-ad-certificate-services-over-rpc/), according to which the ESC11 vulnerability is present if the `IF_ENFORCEENCRYPTICERTREQUEST` interface flag is not set on the certificate authority.
 
-While Certify does not facilitate abuse-functions for this vulnerability type, we can search for certificate authorities with unprotected RPC interfaces using the `enum-cas --filter-vulnerable` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
+While Certify does not facilitate abuse-functions for this vulnerability type, we can search for certificate authorities with an unprotected RPC interface using the `enum-cas --filter-vulnerable` command from Certify. For more information about the command and its parameters, please refer to the [Command Overview](1-‐-Command-Overview) page.
 
 ```diff
 > Certify.exe enum-cas --filter-vulnerable --hide-admins
@@ -1926,9 +1923,8 @@ While Certify does not facilitate abuse-functions for this vulnerability type, w
     Cert Chain                    : CN=CORP-CA01-CA,DC=corp,DC=local
     User Specifies SAN            : Disabled
 +   RPC Request Encryption        : Disabled
-+   RPC Admin Encryption          : Enabled
     Vulnerabilities
-+     ESC11                       : The CA does not enforce encryption on the ICertRequest interface.
++     ESC11                       : The CA does not enforce encryption on the ICertPassage RPC interface.
     CA Permissions
       Owner: BUILTIN\Administrators             S-1-5-32-544
 
@@ -2306,7 +2302,6 @@ We can search for certificate authorities with these vulnerabilities using the `
     Cert Chain                    : CN=CORP-CA01-CA,DC=corp,DC=local
     User Specifies SAN            : Disabled
     RPC Request Encryption        : Enabled
-    RPC Admin Encryption          : Enabled
 +   Disabled Extensions           : <unknown> (1.3.6.1.4.1.311.25.2)
     Vulnerabilities
 +     ESC16                       : The CA has disabled the security extension.
