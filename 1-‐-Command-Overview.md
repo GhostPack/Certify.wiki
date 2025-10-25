@@ -73,6 +73,7 @@ Command usage: `Certify.exe request --ca <ca> --template <template> [options]`
 | `--key-size` | Set the key size for the private key. Must be either `512`, `1024`, `2048` or `4096`.<br>Default: `2048`. |
 | `--machine` | Request the certificate as `SYSTEM` (the current machine).<br>Default: *Current User*. |
 | `--output-pem` | Output the certificate in the original PEM format.<br>Default: *PFX*. |
+| `--output-csr` | Output the certificate signing request (CSR) instead of sending the request. |
 | `--install` | Install the certificate in the local certificate store. |
 
 # Request Certificates On-Behalf-Of
